@@ -1310,7 +1310,7 @@
       playSpottedDogBark();
       setTimeout(() => playSpottedDogBark(), 400 + Math.random() * 300);
     } else {
-      showEncounterBanner(spawnKrahang ? "🦇 มีกะอ่างบินโผล่ไกลๆ..." : "👻 มีกระสือโผล่ไกลๆ...");
+      showEncounterBanner(spawnKrahang ? "🦇 มีกะหังบินโผล่ไกลๆ..." : "👻 มีกระสือโผล่ไกลๆ...");
       playKrasueLaugh(0.7);
       playGhostHowl();
       if (spawnKrahang) playKrahangSound();
