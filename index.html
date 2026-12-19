@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="screen-orientation" content="landscape" />
+  <title>My3DWebGame - คราฟบ้าน 3D + สำรวจทุ่ง</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <!-- แจ้งเตือนเมื่อถือมือถือแนวตั้ง -->
+  <div id="rotate-overlay" class="rotate-overlay">
+    <div class="rotate-panel">
+      <div class="rotate-icon">📱↻</div>
+      <h2>กรุณาหมุนมือถือเป็นแนวนอน</h2>
+      <p>เพื่อการเล่นแบบเต็มจอสไตล์ Free Fire</p>
+      <button id="lock-landscape-btn" class="primary-btn">ล็อกแนวนอน / เต็มจอ</button>
+    </div>
+  </div>
+
+  <!-- HUD ด้านบน -->
+  <div id="hud">
+    <div class="hud-left">
+      <div class="stat-box">HP: <span id="hp-val">100</span></div>
+      <div class="hp-bar-bg"><div id="hp-bar-fill"></div></div>
+      <div class="resource-bar">
+        <span class="res-chip">🪵 <b id="wood-val">0</b></span>
+        <span class="res-chip">🪨 <b id="stone-val">0</b></span>
+        <span class="res-chip">🐟 <b id="fish-val">0</b></span>
+        <span class="res-chip">🧪 <b id="essence-val">0</b></span>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div class="stat-box">สร้างแล้ว: <span id="score-val">0</span></div>
+      <div class="stat-box">เวฟ: <span id="boss-wave-val">1</span></div>
+      <div class="stat-box">เครื่องมือ: <span id="wave-val">มือเปล่า</span></div>
+      <div class="stat-box">กระสุน: <span id="ammo-val">15</span>/<span id="max-ammo-val">15</span></div>
+      <div class="stat-box">อาวุธ: <span id="weapon-val">ปืนสั้น</span></div>
+      <div class="stat-box">พาหนะ: <span id="vehicle-val">เดินเท้า</span></div>
+      <div class="stat-box">คอมโบ: <span id="combo-val">0</span>x</div>
+      <div class="stat-box">พุ่งตัว: <span id="dash-val">พร้อม</span></div>
+      <button id="craft-toggle-btn" class="stat-btn craft-open-btn" type="button">คราฟของ</button>
+      <button id="sound-toggle-btn" class="stat-btn" type="button">เสียง: เปิด</button>
+    </div>
+  </div>
+
+  <!-- แจ้งเตือนการขึ้น/ลงพาหนะ -->
+  <div id="vehicle-prompt" class="vehicle-prompt hidden">
+    <span id="vehicle-prompt-text">⚠️ ขึ้นขับรถไถเดินตาม</span>
+  </div>
+
+  <!-- แจ้งเตือนสุ่มเจอกระสือ -->
+  <div id="encounter-banner" class="encounter-banner hidden"></div>
+
+  <!-- หน้าต่างคราฟของ -->
+  <div id="craft-overlay" class="craft-overlay hidden">
+    <div class="craft-panel">
+      <div class="craft-header">
+        <h2>โต๊ะคราฟของ</h2>
+        <button id="craft-close-btn" class="craft-close-btn" type="button">✕</button>
+      </div>
+      <div class="craft-res-row">
+        <span>🪵 ไม้: <b id="c-wood">0</b></span>
+        <span>🪨 หิน: <b id="c-stone">0</b></span>
+        <span>🐟 ปลา: <b id="c-fish">0</b></span>
+        <span>🧪 วิญญาณ: <b id="c-essence">0</b></span>
+      </div>
+      <div class="craft-grid">
+        <button class="craft-item" data-recipe="axe">
+          <div class="craft-title">🪓 ขวาน (ฟาร์มไม้เร็ว)</div>
+          <div class="craft-cost">ใช้: 🪵3 + 🪨2</div>
+        </button>
+        <button class="craft-item" data-recipe="pickaxe">
+          <div class="craft-title">⛏️ พลั่ว/ขุดหิน (ฟาร์มหินเร็ว)</div>
+          <div class="craft-cost">ใช้: 🪵2 + 🪨4</div>
+        </button>
+        <button class="craft-item" data-recipe="rod">
+          <div class="craft-title">🎣 เบ็ดตกปลา</div>
+          <div class="craft-cost">ใช้: 🪵3 + 🪨1</div>
+        </button>
+        <button class="craft-item" data-recipe="house">
+          <div class="craft-title">🏠 บ้านไม้</div>
+          <div class="craft-cost">ใช้: 🪵8 + 🪨4</div>
+        </button>
+        <button class="craft-item" data-recipe="workbench">
+          <div class="craft-title">🪑 โต๊ะงาน (โบนัสคราฟ)</div>
+          <div class="craft-cost">ใช้: 🪵5 + 🪨2</div>
+        </button>
+        <button class="craft-item" data-recipe="wall">
+          <div class="craft-title">🧱 รั้วไม้</div>
+          <div class="craft-cost">ใช้: 🪵3</div>
+        </button>
+        <button class="craft-item" data-recipe="campfire">
+          <div class="craft-title">🔥 กองไฟ (ให้แสง/ไล่ผี)</div>
+          <div class="craft-cost">ใช้: 🪵3 + 🪨2</div>
+        </button>
+        <button class="craft-item" data-recipe="medkit">
+          <div class="craft-title">❤️ ยาฟื้น HP (+40)</div>
+          <div class="craft-cost">ใช้: 🪵2 + 🧪1</div>
+        </button>
+        <button class="craft-item" data-recipe="grilledfish">
+          <div class="craft-title">🐟 ปลาปิ้ง (+25 HP)</div>
+          <div class="craft-cost">ใช้: 🐟2 + 🪵1</div>
+        </button>
+        <button class="craft-item" data-recipe="torch">
+          <div class="craft-title">🏮 ตะเกียง (ฟื้นHPช้าๆ)</div>
+          <div class="craft-cost">ใช้: 🪵1 + 🧪2</div>
+        </button>
+        <button class="craft-item" data-recipe="ammo">
+          <div class="craft-title">🔋 กระสุน (+10)</div>
+          <div class="craft-cost">ใช้: 🪨1 + 🪵1</div>
+        </button>
+        <button class="craft-item" data-recipe="gun">
+          <div class="craft-title">🔫 อัปเกรดปืน</div>
+          <div class="craft-cost">ใช้: 🪵2 + 🪨3 + 🧪1</div>
+        </button>
+      </div>
+      <div id="craft-msg" class="craft-msg">เก็บไม้/หิน แล้วคราฟบ้าน เครื่องมือ และสิ่งปลูกสร้าง — กระสือโผล่เป็นครั้งคราวเท่านั้น</div>
+    </div>
+  </div>
+
+  <!-- เล็งกลางจอ -->
+    <!-- เรดาร์บอกทิศกระสือ/พาหนะ -->
+  <canvas id="radar-canvas" width="96" height="96"></canvas>
+
+  <div id="combo-pop" class="combo-pop"></div>
+  <div id="crosshair"></div>
+
+  <!-- คำใบ้เก็บของ -->
+  <div id="gather-hint" class="gather-hint hidden">กด "เก็บของ" เพื่อเก็บวัตถุดิบ / จับปลา</div>
+
+  <!-- จอยสติ๊กเดินซ้าย -->
+  <div id="joystick-zone">
+    <div id="joystick-base">
+      <div id="joystick-knob"></div>
+    </div>
+  </div>
+
+  <!-- ปุ่มยิงซ้าย (เสริม - สไตล์ Free Fire) -->
+  <button id="fire-left-btn" class="action-btn fire-btn" aria-label="Fire Left">ยิง L</button>
+
+  <!-- ปุ่มควบคุมฝั่งขวา -->
+  <div id="right-controls">
+    <button id="vehicle-btn" class="action-btn vehicle-btn" aria-label="Vehicle">ขึ้นรถ</button>
+    <button id="weapon-btn" class="action-btn small-btn weapon-btn" aria-label="Switch Weapon">สลับอาวุธ</button>
+    <button id="dash-btn" class="action-btn small-btn dash-btn" aria-label="Dash">พุ่ง</button>
+    <button id="gather-btn" class="action-btn small-btn gather-btn" aria-label="Gather">เก็บของ</button>
+    <button id="reload-btn" class="action-btn small-btn" aria-label="Reload">รีโหลด</button>
+    <button id="fire-right-btn" class="action-btn fire-btn main-fire" aria-label="Fire Right">ยิง R</button>
+  </div>
+
+  <!-- หน้าจอเริ่มเกม -->
+  <div id="start-overlay" class="overlay">
+    <div class="panel">
+      <h1>คราฟบ้าน 3D + สำรวจทุ่ง</h1>
+      <p>แมพกว้าง • ต้นตาลเต็มทุ่ง • คราฟบ้าน/เครื่องมือ • สลับอาวุธได้ • กระสือ &amp; กะอ่างโผล่เป็นครั้งคราว</p>
+      <button id="start-btn" class="primary-btn">เริ่มเล่น (แนวนอนเต็มจอ)</button>
+    </div>
+  </div>
+
+  <!-- หน้าจอจบเกม -->
+  <div id="gameover-overlay" class="overlay hidden">
+    <div class="panel">
+      <h2>เกมจบแล้ว</h2>
+      <p>สร้างสิ่งของได้ทั้งหมด <span id="final-score">0</span> ชิ้น (เครื่องมือ: <span id="final-wave">มือเปล่า</span>)</p>
+      <button id="restart-btn" class="primary-btn">เล่นอีกครั้ง</button>
+    </div>
+  </div>
+
+  <!-- Three.js จาก CDN -->
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

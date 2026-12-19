@@ -1,0 +1,317 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #060b14;
+  font-family: system-ui, -apple-system, sans-serif;
+  touch-action: none;
+}
+
+#game-container {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* บังคับแจ้งเตือนหมุนแนวนอนบนมือถือแนวตั้ง */
+.rotate-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(6, 10, 18, 0.96);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #f8fafc;
+  padding: 20px;
+}
+
+.rotate-panel {
+  background: #131c2b;
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  border-radius: 16px;
+  padding: 24px 28px;
+}
+
+.rotate-icon { font-size: 42px; margin-bottom: 10px; }
+.rotate-panel h2 { color: #34d399; margin-bottom: 8px; font-size: 20px; }
+.rotate-panel p { color: #cbd5e1; font-size: 14px; margin-bottom: 16px; }
+
+@media screen and (orientation: portrait) and (max-width: 900px) {
+  .rotate-overlay { display: flex; }
+}
+
+/* HUD */
+#hud {
+  position: fixed;
+  top: 10px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hud-left, .hud-right {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hud-right {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: 72%;
+}
+
+.stat-box, .stat-btn {
+  background: rgba(10, 18, 30, 0.82);
+  color: #f8fafc;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.stat-btn { pointer-events: auto; cursor: pointer; }
+.craft-open-btn {
+  background: rgba(180, 83, 9, 0.92);
+  border-color: rgba(251, 191, 36, 0.85);
+  color: #fffbeb;
+}
+
+.hp-bar-bg {
+  width: 145px;
+  height: 10px;
+  background: rgba(10, 18, 30, 0.85);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+#hp-bar-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, #34d399);
+  transition: width 0.1s linear;
+}
+
+.resource-bar { display: flex; gap: 6px; }
+.res-chip {
+  background: rgba(15, 23, 42, 0.84);
+  color: #f8fafc;
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  border-radius: 8px;
+  padding: 3px 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* แจ้งเตือนพาหนะ / สุ่มเจอกระสือ */
+.vehicle-prompt {
+  position: fixed;
+  top: 24%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.88);
+  color: #fde047;
+  border: 1px solid rgba(250, 204, 21, 0.75);
+  border-radius: 10px;
+  padding: 7px 16px;
+  font-size: 13px;
+  font-weight: 800;
+  pointer-events: none;
+  z-index: 16;
+}
+.vehicle-prompt.hidden { display: none; }
+
+.encounter-banner {
+  position: fixed;
+  top: 16%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(127, 29, 29, 0.9);
+  color: #fef2f2;
+  border: 1px solid rgba(248, 113, 113, 0.85);
+  border-radius: 999px;
+  padding: 5px 16px;
+  font-size: 13px;
+  font-weight: 800;
+  pointer-events: none;
+  z-index: 18;
+}
+.encounter-banner.hidden { display: none; }
+
+/* หน้าต่างคราฟของ */
+.craft-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 10, 18, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 12px;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.craft-overlay.hidden { display: none; }
+.craft-panel {
+  background: #1a2230;
+  border: 2px solid #d97706;
+  border-radius: 14px;
+  padding: 14px 18px;
+  width: min(560px, 94vw);
+  color: #f8fafc;
+  pointer-events: auto;
+  touch-action: manipulation;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.craft-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.craft-header h2 { font-size: 18px; color: #fbbf24; }
+.craft-close-btn {
+  background: #334155; color: #fff; border: none; border-radius: 8px;
+  width: 30px; height: 30px; font-size: 15px; font-weight: 800; cursor: pointer;
+}
+.craft-res-row {
+  display: flex; gap: 14px; font-size: 13px;
+  background: rgba(15, 23, 42, 0.65); padding: 6px 10px; border-radius: 8px; margin-bottom: 10px;
+}
+.craft-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.craft-item {
+  background: #273246; border: 1px solid rgba(251, 191, 36, 0.45);
+  border-radius: 10px; padding: 10px 8px; color: #f8fafc; text-align: left; cursor: pointer;
+  pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: rgba(251,191,36,0.35);
+  user-select: none;
+}
+.craft-item:active, .craft-item.pressed { transform: scale(0.97); background: #334155; border-color: #34d399; }
+.craft-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.craft-cost { font-size: 11px; color: #fcd34d; }
+.craft-msg { margin-top: 10px; font-size: 12px; color: #34d399; text-align: center; }
+
+/* เป้าเล็ง & คำใบ้เก็บของ */
+#crosshair {
+  position: fixed; top: 50%; left: 50%; width: 16px; height: 16px;
+  transform: translate(-50%, -50%); border: 2px solid rgba(255, 255, 255, 0.65);
+  border-radius: 50%; pointer-events: none; z-index: 5;
+}
+#crosshair::after {
+  content: ""; position: absolute; top: 50%; left: 50%; width: 4px; height: 4px;
+  transform: translate(-50%, -50%); background: #fde047; border-radius: 50%;
+}
+.gather-hint {
+  position: fixed; bottom: 112px; left: 50%; transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.82); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.55);
+  padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; pointer-events: none; z-index: 12;
+}
+.gather-hint.hidden { display: none; }
+
+/* จอยสติ๊กเดินซ้าย */
+#joystick-zone { position: fixed; left: 24px; bottom: 18px; width: 120px; height: 120px; z-index: 15; }
+#joystick-base {
+  position: relative; width: 100%; height: 100%; border-radius: 50%;
+  background: rgba(148, 163, 184, 0.24); border: 2px solid rgba(226, 232, 240, 0.45);
+}
+#joystick-knob {
+  position: absolute; top: 50%; left: 50%; width: 46px; height: 46px; border-radius: 50%;
+  background: rgba(241, 245, 249, 0.85); transform: translate(-50%, -50%); pointer-events: none;
+}
+
+/* ปุ่มควบคุม */
+.action-btn {
+  border-radius: 50%; color: #fff; font-weight: 800;
+  border: 2px solid rgba(248, 113, 113, 0.85); background: rgba(15, 23, 42, 0.62);
+  display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 15;
+}
+.action-btn.active { background: rgba(239, 68, 68, 0.88); transform: scale(0.95); }
+.fire-btn { position: fixed; width: 62px; height: 62px; font-size: 13px; }
+#fire-left-btn { left: 30px; bottom: 152px; }
+
+#right-controls {
+  position: fixed; right: 20px; bottom: 18px;
+  display: flex; align-items: flex-end; gap: 9px; z-index: 15;
+}
+.main-fire { position: static; width: 82px; height: 82px; font-size: 15px; }
+.small-btn {
+  width: 54px; height: 54px; font-size: 11px;
+  border-color: rgba(148, 163, 184, 0.75); background: rgba(15, 23, 42, 0.72);
+}
+.gather-btn { border-color: rgba(251, 191, 36, 0.85); background: rgba(120, 53, 15, 0.82); color: #fef3c7; }
+.weapon-btn { border-color: rgba(96, 165, 250, 0.9); background: rgba(30, 58, 138, 0.85); color: #dbeafe; font-size: 10px; }
+.vehicle-btn {
+  width: 62px; height: 62px; font-size: 12px;
+  border-color: rgba(52, 211, 153, 0.9); background: rgba(6, 78, 59, 0.85); color: #ecfdf5;
+}
+.vehicle-btn.riding {
+  border-color: rgba(251, 191, 36, 0.95); background: rgba(146, 64, 14, 0.88); color: #fef3c7;
+}
+
+/* Overlay */
+.overlay {
+  position: fixed; inset: 0; background: rgba(6, 10, 18, 0.8);
+  display: flex; align-items: center; justify-content: center; z-index: 30;
+}
+.overlay.hidden { display: none; }
+.panel {
+  background: #131c2b; border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 16px; padding: 24px 28px; text-align: center; color: #f8fafc; max-width: 90%;
+}
+.panel h1, .panel h2 { margin-bottom: 10px; color: #34d399; }
+.panel p { font-size: 14px; color: #cbd5e1; margin-bottom: 18px; }
+.primary-btn {
+  background: #10b981; color: #052e16; border: none;
+  padding: 12px 28px; border-radius: 10px; font-size: 15px; font-weight: 800; cursor: pointer;
+}
+
+
+#radar-canvas {
+  position: fixed;
+  top: 78px;
+  right: 14px;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: rgba(6, 15, 24, 0.78);
+  border: 2px solid rgba(52, 211, 153, 0.65);
+  pointer-events: none;
+  z-index: 12;
+}
+.dash-btn {
+  border-color: rgba(56, 189, 248, 0.9);
+  background: rgba(14, 116, 144, 0.82);
+  color: #e0f2fe;
+}
+.combo-pop {
+  position: fixed;
+  top: 24%;
+  right: 18px;
+  background: rgba(120, 53, 15, 0.9);
+  color: #fde047;
+  border: 1px solid rgba(251, 191, 36, 0.85);
+  border-radius: 10px;
+  padding: 5px 12px;
+  font-size: 13px;
+  font-weight: 800;
+  pointer-events: none;
+  z-index: 19;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.combo-pop.show { opacity: 1; }
